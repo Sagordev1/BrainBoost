@@ -186,7 +186,7 @@ function AdminPanel({ onLogout }) {
 
       <hr style={{ margin: "30px 0", borderColor: "#00abf0" }} />
 
-      <h3 style={{ color: "white", marginBottom: 15 }}>\u09a8\u09a4\u09c1\u09a8 \u09aa\u09cd\u09b0\u09b6\u09cd\u09a8 \u09af\u09cb\u0997 \u0995\u09b0\u09cb</h3>
+      <h3 style={{ color: "white", marginBottom: 15 }}>নতুন প্রশ্ন যোগ করো</h3>
 
       <form onSubmit={handleAddQuestion}>
         <label style={{ color: "white", display: "block", marginBottom: 5 }}>Chapter Code:</label>
@@ -199,10 +199,10 @@ function AdminPanel({ onLogout }) {
           onChange={(e) => setQForm({ ...qForm, chapter: e.target.value })}
         />
 
-        <label style={{ color: "white", display: "block", marginBottom: 5 }}>\u09aa\u09cd\u09b0\u09b6\u09cd\u09a8:</label>
+        <label style={{ color: "white", display: "block", marginBottom: 5 }}>প্রশ্ন:</label>
         <input
           type="text"
-          placeholder="\u09aa\u09cd\u09b0\u09b6\u09cd\u09a8 \u09b2\u09c7\u0996\u09cb"
+          placeholder="প্রশ্ন লেখো"
           required
           style={{ marginBottom: 10 }}
           value={qForm.question}
@@ -223,7 +223,7 @@ function AdminPanel({ onLogout }) {
         ))}
 
         <label style={{ color: "white", display: "block", marginBottom: 5 }}>
-          \u09b8\u0983\u0996 Answer (\u0989\u09aa\u09b0\u09c7\u09b0 \u09aa4\u099f\u09be\u09b0 \u098f\u0995\u099f\u09be \u09b9\u09c1\u09ac\u09b9\u09c1 \u0995\u09aa\u09bf \u0995\u09b0\u09cb):
+          সঠিক Answer (উপরের ৪টার একটা হুবহু কপি করো):
         </label>
         <input
           type="text"
@@ -233,13 +233,13 @@ function AdminPanel({ onLogout }) {
           onChange={(e) => setQForm({ ...qForm, correct: e.target.value })}
         />
 
-        <button type="submit">\u09aa\u09cd\u09b0\u09b6\u09cd\u09a8 \u09af\u09cb\u0997 \u0995\u09b0\u09cb</button>
+        <button type="submit">প্রশ্ন যোগ করো</button>
         <p style={{ marginTop: 10, fontSize: 14, fontWeight: "bold", color: questionMsg.color }}>{questionMsg.text}</p>
       </form>
 
       <hr style={{ margin: "30px 0", borderColor: "#00abf0" }} />
 
-      <h3 style={{ color: "white", marginBottom: 15 }}>\u09b8\u09ac \u09aa\u09cd\u09b0\u09b6\u09cd\u09a8 (Chapter \u0985\u09a8\u09c1\u09af\u09be\u09df\u09c0)</h3>
+      <h3 style={{ color: "white", marginBottom: 15 }}>সব প্রশ্ন (Chapter অনুযায়ী)</h3>
 
       <div style={{ textAlign: "left", maxHeight: 400, overflowY: "auto" }}>
         {Object.entries(grouped).map(([chapKey, qs]) => (
@@ -249,14 +249,14 @@ function AdminPanel({ onLogout }) {
               <div key={q._id} style={{ background: "#081b29", padding: 10, borderRadius: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ color: "#ddd", fontSize: 14 }}>
                   {q.question}
-                  <br /><small style={{ color: "#0f0" }}>\u09b8\u0983\u0996: {q.correctAnswer}</small>
+                  <br /><small style={{ color: "#0f0" }}>সঃখ: {q.correctAnswer}</small>
                 </span>
                 <button
                   type="button"
                   style={{ background: "#e74c3c", color: "white", padding: "6px 12px", fontSize: 12 }}
                   onClick={() => handleDelete(q._id)}
                 >
-                  \u09ae\u09c1\u099b\u09cb
+                  মুছো
                 </button>
               </div>
             ))}
