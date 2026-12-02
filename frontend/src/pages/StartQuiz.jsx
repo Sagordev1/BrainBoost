@@ -4,19 +4,24 @@ import Header from "../components/Header";
 import api from "../api";
 import "./StartQuiz.css";
 
-const STATIC_TOPICS = [
-  { title: "HTML", desc: "Test your HTML fundamentals." },
-  { title: "CSS", desc: "Practice layouts, Flexbox and Grid." },
-  { title: "JavaScript", desc: "Improve your JS programming skills." },
-  { title: "Java", desc: "Object-Oriented Programming concepts." },
-  { title: "C++", desc: "Data Structures and Algorithms." },
-];
-
 export default function StartQuiz() {
   const [chapterLabel, setChapterLabel] = useState("Loading...");
   const [remaining, setRemaining] = useState(0);
   const [hasChapter, setHasChapter] = useState(true);
   const [locked, setLocked] = useState(true);
+  const [topics, setTopics] = useState(null); // null = এখনো load হচ্ছে
+  const [topicsError, setTopicsError] = useState(false);
+
+  // topic card গুলো API থেকে আসে, কোডে লেখা list থেকে না
+  useEffect(() => {
+    api
+      .get("/quiz/topics")
+      .then((res) => setTopics(res.data.topics || []))
+      .catch(() => {
+        setTopics([]);
+        setTopicsError(true);
+      });
+  }, []);
 
   useEffect(() => {
     api
@@ -60,11 +65,26 @@ export default function StartQuiz() {
         <p className="subtitle">Select a topic to start your learning journey.</p>
 
         <div className="container">
-          {STATIC_TOPICS.map((topic) => (
-            <div className="card" key={topic.title}>
+          {topicsError && <p role="alert">Topics লোড করা যায়নি।</p>}
+
+          {(topics || []).map((topic) => (
+            <div className="card" key={topic.quizKey} data-testid={`topic-${topic.quizKey}`}>
               <h3>{topic.title}</h3>
-              <p>{topic.desc}</p>
-              <button>Start Quiz</button>
+              <p>{topic.description}</p>
+              {topic.attempt ? (
+                <>
+                  <p>Completed: {topic.attempt.score} / {topic.attempt.totalQuestions}</p>
+                  <Link to={`/quiz/${encodeURIComponent(topic.quizKey)}`}>
+                    <button>View Result</button>
+                  </Link>
+                </>
+              ) : topic.questionCount === 0 ? (
+                <button disabled>Coming soon</button>
+              ) : (
+                <Link to={`/quiz/${encodeURIComponent(topic.quizKey)}`}>
+                  <button>Start Quiz</button>
+                </Link>
+              )}
             </div>
           ))}
 
@@ -88,9 +108,4 @@ export default function StartQuiz() {
       </section>
     </>
   );
-
-
-
-
-  
 }

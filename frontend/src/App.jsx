@@ -7,6 +7,7 @@ import StartQuiz from "./pages/StartQuiz";
 import RecentPhage from "./pages/RecentPhage";
 import Admin from "./pages/Admin";
 import ProtectedRoute from "./components/ProtectedRoute";
+import QuizPage from "./pages/QuizPage";
 
 export default function App() {
   return (
@@ -27,6 +28,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <StartQuiz />
+          </ProtectedRoute>
+        }
+      />
+            <Route
+        path="/quiz/:quizKey"
+        element={
+          <ProtectedRoute>
+            <QuizPage />
           </ProtectedRoute>
         }
       />
