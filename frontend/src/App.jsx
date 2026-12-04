@@ -5,9 +5,10 @@ import Account from "./pages/Account";
 import Dashboard from "./pages/Dashboard";
 import StartQuiz from "./pages/StartQuiz";
 import RecentPhage from "./pages/RecentPhage";
+import QuizPage from "./pages/QuizPage";
+import Teacher from "./pages/Teacher";
 import Admin from "./pages/Admin";
 import ProtectedRoute from "./components/ProtectedRoute";
-import QuizPage from "./pages/QuizPage";
 
 export default function App() {
   return (
@@ -31,7 +32,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
-            <Route
+      <Route
         path="/quiz/:quizKey"
         element={
           <ProtectedRoute>
@@ -44,6 +45,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <RecentPhage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/teacher"
+        element={
+          <ProtectedRoute roles={["teacher"]}>
+            <Teacher />
           </ProtectedRoute>
         }
       />

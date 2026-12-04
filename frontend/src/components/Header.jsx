@@ -1,8 +1,8 @@
 import { NavLink, Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-// Replaces the repeated <header class="header">...</header> block that was
-// copy-pasted into index.html, about.php, Dashboard.php, account.php, startquiz.php.
 export default function Header() {
+  const { user } = useAuth() || {};
   const linkClass = ({ isActive }) => (isActive ? "active" : undefined);
 
   return (
@@ -12,6 +12,7 @@ export default function Header() {
         <NavLink to="/about" className={linkClass}>About</NavLink>
         <NavLink to="/startquiz" className={linkClass}>Categories</NavLink>
         <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
+        {user?.role === "teacher" && <NavLink to="/teacher" className={linkClass}>Teacher</NavLink>}
         <NavLink to="/account" className={linkClass}>Account</NavLink>
       </nav>
     </header>
