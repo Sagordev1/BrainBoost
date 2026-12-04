@@ -1,36 +1,38 @@
-
 import { useState } from "react";
 import Header from "../components/Header";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import GoogleButton from "../components/GoogleButton";
 import "./Account.css";
 
 export default function Account() {
-  console.log("ACCOUNT PAGE LOADED");
   const { user, loading, refreshUser, logout } = useAuth();
   const [showSignup, setShowSignup] = useState(false);
 
   if (loading) {
+    return (
+      <>
+        <Header />
+        <section className="account">
+          <div className="form-box">
+            <h2>Loading...</h2>
+            <p className="switch">Checking account...</p>
+          </div>
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
       <Header />
       <section className="account">
-        <div className="form-box">
-          <h2>Loading...</h2>
-          <p className="switch">Checking account...</p>
-        </div>
-      </section>
-    </>
-  );
-}
-  return (
-    <>
-      <Header />
-      <section className="account">
-        {user ? <ProfileBox user={user} logout={logout} refreshUser={refreshUser} /> : (
-          showSignup
-            ? <SignupBox refreshUser={refreshUser} switchToLogin={() => setShowSignup(false)} />
-            : <LoginBox refreshUser={refreshUser} switchToSignup={() => setShowSignup(true)} />
+        {user ? (
+          <ProfileBox user={user} logout={logout} refreshUser={refreshUser} />
+        ) : showSignup ? (
+          <SignupBox refreshUser={refreshUser} switchToLogin={() => setShowSignup(false)} />
+        ) : (
+          <LoginBox refreshUser={refreshUser} switchToSignup={() => setShowSignup(true)} />
         )}
       </section>
     </>
@@ -50,6 +52,7 @@ function ProfileBox({ user, logout, refreshUser }) {
       <div className="profile-info">
         <p><strong>Username:</strong> {user.username}</p>
         <p><strong>Email:</strong> {user.email}</p>
+        <p><strong>Role:</strong> {user.role === "teacher" ? "Teacher" : "Student"}</p>
 
         <EditableField
           label="School/College"
@@ -74,7 +77,7 @@ function ProfileBox({ user, logout, refreshUser }) {
 
 function EditableField({ label, field, value, refreshUser }) {
   const [editing, setEditing] = useState(false);
-  const [input, setInput] = useState(value);
+  const [input, setInput] = useState(value || "");
 
   async function handleClick() {
     if (editing) {
@@ -95,7 +98,7 @@ function EditableField({ label, field, value, refreshUser }) {
         alert("সার্ভারে সমস্যা হয়েছে, আবার চেষ্টা করো।");
       }
     } else {
-      setInput(value);
+      setInput(value || "");
       setEditing(true);
     }
   }
@@ -103,7 +106,7 @@ function EditableField({ label, field, value, refreshUser }) {
   return (
     <p className="editable-field" data-field={field}>
       <strong>{label}:</strong>
-      {!editing && <span className="field-value">{value}</span>}
+      {!editing && <span className="field-value">{value || "—"}</span>}
       {editing && (
         <input
           className="field-input"
@@ -156,6 +159,7 @@ function LoginBox({ refreshUser, switchToSignup }) {
         />
         <button type="submit">Log In</button>
       </form>
+      <GoogleButton onSuccess={refreshUser} />
       <p className="switch">
         Don't have an account?{" "}
         <a href="#" onClick={(e) => { e.preventDefault(); switchToSignup(); }}>Sign Up</a>
@@ -202,6 +206,7 @@ function SignupBox({ refreshUser, switchToLogin }) {
         <input type="text" placeholder="Class" required value={form.className} onChange={set("className")} />
         <button type="submit">Sign Up</button>
       </form>
+      <GoogleButton onSuccess={refreshUser} />
       <p className="switch">
         Already have an account?{" "}
         <a href="#" onClick={(e) => { e.preventDefault(); switchToLogin(); }}>Log In</a>
