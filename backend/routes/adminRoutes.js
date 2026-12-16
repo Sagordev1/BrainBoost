@@ -1,6 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const LoginAttempt = require("../models/LoginAttempt");
 const QuizSettings = require("../models/QuizSettings");
 const QuizQuestion = require("../models/QuizQuestion");
 const { requireAdmin } = require("../middleware/adminAuth");
@@ -14,54 +15,64 @@ const COOKIE_OPTIONS = {
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
 };
 
+const MAX_ATTEMPTS = 4; // 3 bar er beshi, mane 4th vul password e lock
+const LOCK_MS = 5 * 60 * 1000; // 5 minute
 
-const loginAttempts = new Map(); 
-
-function getAttemptState(ip) {
-  if (!loginAttempts.has(ip)) loginAttempts.set(ip, { attempts: 0, lockoutUntil: 0 });
-  return loginAttempts.get(ip);
+function lockedResponse(res, lockUntil) {
+  const seconds = Math.max(1, Math.ceil((lockUntil - Date.now()) / 1000));
+  const time = `${Math.floor(seconds / 60)} মিনিট ${seconds % 60} সেকেন্ড`;
+  return res.json({ status: "error", message: `অনেকবার ভুল Password দিয়েছ। ${time} পর আবার চেষ্টা করো।` });
 }
 
-// POST /api/admin/login  (replaces the POST handling in admin.php)
+// POST /api/admin/login
 router.post("/login", async (req, res) => {
   const ip = req.ip;
-  const state = getAttemptState(ip);
 
-  if (Date.now() < state.lockoutUntil) {
-    return res.json({ status: "error", message: "অনেকবার ভুল Password দিয়েছ। কিছুক্ষণ পর আবার চেষ্টা করো।" });
-  }
+  // 5 minute par hoye gele purono record muche notun kore shuru
+  await LoginAttempt.deleteOne({ ip, lockUntil: { $ne: null, $lte: new Date() } });
+
+  const current = await LoginAttempt.findOne({ ip });
+  if (current && current.lockUntil) return lockedResponse(res, current.lockUntil);
+
+  const state = await LoginAttempt.findOneAndUpdate(
+    { ip },
+    { $inc: { attempts: 1 } },
+    { upsert: true, new: true }
+  );
 
   const { password } = req.body;
-  const isMatch = await bcrypt.compare(password || "", process.env.ADMIN_PASSWORD_HASH || "");
+  const isMatch =
+    state.attempts <= MAX_ATTEMPTS &&
+    (await bcrypt.compare(password || "", process.env.ADMIN_PASSWORD_HASH || ""));
 
   if (isMatch) {
-    state.attempts = 0;
+    await LoginAttempt.deleteOne({ ip });
     const token = jwt.sign({ admin: true }, process.env.ADMIN_JWT_SECRET, { expiresIn: "2h" });
     res.cookie("adminToken", token, COOKIE_OPTIONS);
     return res.json({ status: "success" });
   }
 
-  state.attempts++;
-  if (state.attempts >= 5) {
-    state.lockoutUntil = Date.now() + 5 * 60 * 1000; // 5 minutes
-    return res.json({ status: "error", message: "অনেকবার ভুল Password দিয়েছ। ৫ মিনিট পর আবার চেষ্টা করো।" });
+  if (state.attempts >= MAX_ATTEMPTS) {
+    const lockUntil = new Date(Date.now() + LOCK_MS);
+    await LoginAttempt.updateOne({ ip, lockUntil: null }, { lockUntil });
+    return lockedResponse(res, lockUntil);
   }
 
-  res.json({ status: "error", message: "Wrong Password!" });
+  res.json({ status: "error", message: `Wrong Password! আর ${MAX_ATTEMPTS - state.attempts} বার চেষ্টা করতে পারবে।` });
 });
 
-// POST /api/admin/logout  (replaces admin.php?logout=1)
+// POST /api/admin/logout
 router.post("/logout", (req, res) => {
   res.clearCookie("adminToken", COOKIE_OPTIONS);
   res.json({ status: "success" });
 });
 
-// GET /api/admin/status  (lets the React app know if the admin cookie is still valid)
+// GET /api/admin/status
 router.get("/status", requireAdmin, (req, res) => {
   res.json({ isAdmin: true });
 });
 
-// GET /api/admin/settings  (replaces the quiz_settings SELECT in admin.php)
+// GET /api/admin/settings
 router.get("/settings", requireAdmin, async (req, res) => {
   const settings = await QuizSettings.findOne({ quizKey: "recent_phage" });
   res.json({
@@ -71,7 +82,7 @@ router.get("/settings", requireAdmin, async (req, res) => {
   });
 });
 
-// POST /api/admin/exam-time  (replaces save_exam_time.php)
+// POST /api/admin/exam-time
 router.post("/exam-time", requireAdmin, async (req, res) => {
   const { start_time: startTime } = req.body;
 
@@ -91,7 +102,7 @@ router.post("/exam-time", requireAdmin, async (req, res) => {
   }
 });
 
-// POST /api/admin/chapter  (replaces save_chapter.php)
+// POST /api/admin/chapter
 router.post("/chapter", requireAdmin, async (req, res) => {
   let chapter = (req.body.chapter || "").trim();
   chapter = chapter.replace(/[^a-zA-Z0-9_()-]/g, "");
@@ -112,13 +123,13 @@ router.post("/chapter", requireAdmin, async (req, res) => {
   }
 });
 
-// GET /api/admin/questions  (replaces the quiz_questions SELECT in admin.php)
+// GET /api/admin/questions
 router.get("/questions", requireAdmin, async (req, res) => {
   const questions = await QuizQuestion.find().sort({ quizKey: 1, sortOrder: 1 });
   res.json({ questions });
 });
 
-// POST /api/admin/questions  (replaces save_question.php)
+// POST /api/admin/questions
 router.post("/questions", requireAdmin, async (req, res) => {
   let chapter = (req.body.chapter || "").trim();
   chapter = chapter.replace(/[^a-zA-Z0-9_()-]/g, "");
@@ -154,7 +165,7 @@ router.post("/questions", requireAdmin, async (req, res) => {
   res.json({ status: "success", message: "প্রশ্ন যোগ হয়ে গেছে!" });
 });
 
-// DELETE /api/admin/questions/:id  (replaces delete_question.php)
+// DELETE /api/admin/questions/:id
 router.delete("/questions/:id", requireAdmin, async (req, res) => {
   try {
     await QuizQuestion.findByIdAndDelete(req.params.id);
