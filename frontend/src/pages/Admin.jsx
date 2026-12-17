@@ -24,30 +24,65 @@ export default function Admin() {
 function AdminLogin({ onSuccess }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [lockEnd, setLockEnd] = useState(() => Number(localStorage.getItem("adminLockEnd")) || 0);
+  const [now, setNow] = useState(Date.now());
+
+  const secondsLeft = Math.max(0, Math.ceil((lockEnd - now) / 1000));
+  const locked = secondsLeft > 0;
+  const time = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}`;
+
+  // lock thakle protiti second e time update
+  useEffect(() => {
+    if (!locked) return;
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [locked]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     const res = await api.post("/admin/login", { password });
     if (res.data.status === "success") {
+      localStorage.removeItem("adminLockEnd");
       onSuccess();
+      return;
+    }
+
+    const message = res.data.message || "Wrong Password!";
+    const match = message.match(/(\d+) মিনিট (\d+) সেকেন্ড/); // server er baki somoy
+    if (match) {
+      const end = Date.now() + (Number(match[1]) * 60 + Number(match[2])) * 1000;
+      localStorage.setItem("adminLockEnd", String(end));
+      setNow(Date.now());
+      setLockEnd(end);
+      setPassword("");
+      setError("");
     } else {
-      setError(res.data.message || "Wrong Password!");
+      setError(message);
     }
   }
 
   return (
     <div className="form-box">
       <h2>Admin Login</h2>
-      {error && <p style={{ color: "#ff6b6b" }}>{error}</p>}
+      {locked && (
+        <p style={{ color: "#ff6b6b" }}>
+          অনেকবার ভুল Password দিয়েছ। আবার চেষ্টা করো
+          <strong style={{ display: "block", fontSize: "2rem" }}>{time}</strong>
+        </p>
+      )}
+      {!locked && error && <p style={{ color: "#ff6b6b" }}>{error}</p>}
       <form onSubmit={handleSubmit}>
         <input
           type="password"
           placeholder="Admin Password"
           required
+          disabled={locked}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit">Login</button>
+        <button type="submit" disabled={locked}>
+          {locked ? "Locked" : "Login"}
+        </button>
       </form>
     </div>
   );
