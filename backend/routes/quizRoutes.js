@@ -196,17 +196,46 @@ router.post("/submit", requireAuth, async (req, res) => {
   res.json({ success: true, score, total: questions.length });
 });
 
+// Remove correct answers from student-facing attempt responses
+const sanitizeAttempt = (attempt) => {
+  const data = attempt.toObject();
+
+  return {
+    ...data,
+    answers: (data.answers || []).map(
+      ({ correct, correctAnswer, ...answer }) => answer
+    ),
+  };
+};
+
 // GET /api/quiz/attempts (Dashboard)
 router.get("/attempts", requireAuth, async (req, res) => {
-  const attempts = await QuizAttempt.find({ user: req.user.id }).sort({ submittedAt: -1 });
-  res.json({ success: true, attempts });
+  const attempts = await QuizAttempt.find({ user: req.user.id })
+    .sort({ submittedAt: -1 });
+
+  res.json({
+    success: true,
+    attempts: attempts.map(sanitizeAttempt),
+  });
 });
 
-// GET /api/quiz/attempts/:quizKey - nijer attempt er review (submit er pore-i exist kore)
+// GET /api/quiz/attempts/:quizKey (Review)
 router.get("/attempts/:quizKey", requireAuth, async (req, res) => {
-  const attempt = await QuizAttempt.findOne({ user: req.user.id, quizKey: req.params.quizKey });
-  if (!attempt) return res.status(404).json({ success: false, message: "Attempt পাওয়া যায়নি।" });
-  res.json({ success: true, attempt });
-});
+  const attempt = await QuizAttempt.findOne({
+    user: req.user.id,
+    quizKey: req.params.quizKey,
+  });
 
+  if (!attempt) {
+    return res.status(404).json({
+      success: false,
+      message: "Attempt পাওয়া যায়নি।",
+    });
+  }
+
+  res.json({
+    success: true,
+    attempt: sanitizeAttempt(attempt),
+  });
+});
 module.exports = router;

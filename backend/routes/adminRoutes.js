@@ -37,7 +37,7 @@ router.post("/login", async (req, res) => {
   const state = await LoginAttempt.findOneAndUpdate(
     { ip },
     { $inc: { attempts: 1 } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   );
 
   const { password } = req.body;

@@ -106,7 +106,7 @@ router.put("/topics/:quizKey", async (req, res) => {
   }
   if (typeof req.body.active === "boolean") update.active = req.body.active;
 
-  const topic = await QuizTopic.findOneAndUpdate({ quizKey: req.params.quizKey }, update, { new: true });
+  const topic = await QuizTopic.findOneAndUpdate({ quizKey: req.params.quizKey }, update, { returnDocument: "after" });
   if (!topic) return res.status(404).json({ success: false, message: "Topic পাওয়া যায়নি।" });
   res.json({ success: true, topic });
 });
