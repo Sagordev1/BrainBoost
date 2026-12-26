@@ -1,164 +1,135 @@
-<div align="center">
-
 # 🧠 BrainBoost
 
-### Where Curiosity Meets Excellence
+### Learn. Practice. Improve. 🚀
 
-**An online quiz management platform to practice, test your knowledge, and track your learning progress.**
+**An Online Quiz Management System**
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express.js-API-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+BrainBoost is a full-stack web application designed to make learning interactive and effective through online quizzes. Users can explore topics, participate in timed MCQ tests, track their performance, and review previous attempts. The platform also provides administrative and teacher-side functionality for managing quiz content.
 
-</div>
+<p align="center">
+
+**Live Demo:** https://brain-boost-nu.vercel.app
+
+**GitHub:** https://github.com/Sagordev1/BrainBoost
+
+</p>
 
 ---
 
-## 📌 Project Overview
-
-**BrainBoost** is a full-stack web application for online quizzes and knowledge assessment. Users can create an account, explore quiz content, attempt timed multiple-choice quizzes, review their results, and monitor their activity from a personal dashboard. An administrative area provides tools for managing quiz settings and questions.
-
-The project is built with a **React + Vite frontend** and a **Node.js + Express backend**, with **MongoDB** used for data storage.
-
 ## ✨ Key Features
 
-- 🔐 **User authentication** with account registration and login.
-- 🧠 **Online MCQ quizzes** for testing knowledge.
-- ⏱️ **Timed quiz attempts** with submission when the timer expires.
-- 📊 **Results and score review** after quiz completion.
-- 👤 **Personal dashboard** for reviewing quiz activity.
-- 🛡️ **Protected pages** for authenticated users.
-- ⚙️ **Admin panel** for managing quiz settings and question data.
-- 📱 **Responsive interface** for a range of screen sizes.
-- ✉️ **Contact form** for sending messages.
+- 🔐 **Authentication System** — Secure user registration and login.
+- 🧠 **Interactive Quizzes** — Practice different programming and academic topics.
+- ⏱️ **Timed Assessments** — Complete quizzes within a specified time.
+- 📊 **Performance Tracking** — View scores and previous quiz attempts.
+- 📝 **Quiz Review** — Review submitted answers and results.
+- 🛡️ **Protected Routes** — Restrict access to authenticated users.
+- 👨‍🏫 **Teacher Management** — Manage quiz topics and questions.
+- ⚙️ **Admin Dashboard** — Manage application content and settings.
+- 🔒 **Server-side Grading** — Correct answers are evaluated on the backend rather than exposed to the quiz client.
+- 📱 **Responsive UI** — Designed for different screen sizes.
 
-> Note: Features such as a global leaderboard, advanced analytics, Google OAuth, and multiple question formats may be part of future development and are not claimed as completed features here.
-
-## 🧰 Technology Stack
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| React 18 | Building reusable UI components |
-| Vite 5 | Frontend development server and production build |
-| React Router DOM | Client-side routing |
-| Axios | HTTP requests from the frontend |
-| CSS | Styling and responsive layouts |
-| Node.js | Backend JavaScript runtime |
-| Express.js | REST API and server-side routes |
-| MongoDB | Application data storage |
-| Mongoose | MongoDB object modeling |
-| JSON Web Token (JWT) | Token-based authentication |
+| React 18 | Frontend UI |
+| Vite 5 | Frontend development and build |
+| React Router | Client-side routing |
+| Axios | API communication |
+| CSS | Styling and responsive design |
+| Node.js | Backend runtime |
+| Express.js | REST API |
+| MongoDB Atlas | Database |
+| Mongoose | Database modeling |
+| JWT | Authentication |
 | bcryptjs | Password hashing |
-| cookie-parser | Reading cookie values in the backend |
-| CORS | Controlling cross-origin API access |
-| dotenv | Loading environment variables |
-| Nodemon | Restarting the backend during development |
-| Git & GitHub | Version control and source code hosting |
-| Vercel | Frontend deployment configuration |
+| Jest & Supertest | Backend testing |
+| Vitest | Frontend testing |
+| React Testing Library | UI component testing |
+| Git & GitHub | Version control |
 
-## 📦 Main Dependencies
-
-### Frontend
-
-- `react`
-- `react-dom`
-- `react-router-dom`
-- `axios`
-- `vite` *(development dependency)*
-- `@vitejs/plugin-react` *(development dependency)*
-
-### Backend
-
-- `express`
-- `mongoose`
-- `bcryptjs`
-- `jsonwebtoken`
-- `cookie-parser`
-- `cors`
-- `dotenv`
-- `nodemon` *(development dependency)*
-
-The exact package versions are recorded in `frontend/package.json` and `backend/package.json`.
-
-## 🗂️ Project Structure
+## 📂 Project Structure
 
 ```text
 BrainBoost/
-├── frontend/
-│   ├── public/                 # Static assets, if present
-│   ├── src/
-│   │   ├── api.js              # API configuration
-│   │   ├── components/         # Shared UI components and route guards
-│   │   ├── context/            # Authentication context
-│   │   ├── pages/              # Application pages
-│   │   ├── App.jsx              # Routes and app layout
-│   │   ├── index.css            # Global styles
-│   │   └── main.jsx             # Frontend entry point
-│   ├── package.json
-│   ├── vite.config.js
-│   └── vercel.json
+│
 ├── backend/
-│   ├── config/                 # Database configuration
-│   ├── middleware/             # Authentication middleware
-│   ├── models/                 # Mongoose models
-│   ├── routes/                 # API endpoints
-│   ├── scripts/                # Utility scripts, if present
-│   ├── .env.example            # Environment variable template
+│   ├── config/             # Database configuration
+│   ├── middleware/         # Authentication middleware
+│   ├── models/             # MongoDB models
+│   ├── routes/             # API routes
+│   ├── scripts/            # Utility scripts
+│   ├── routes/tests/       # Backend API tests
+│   ├── app.js              # Express application
+│   ├── server.js           # Backend entry point
+│   ├── jest.config.js      # Jest configuration
+│   └── package.json
+│
+├── frontend/
+│   ├── public/             # Static assets
+│   ├── src/
+│   │   ├── components/     # Reusable components
+│   │   ├── context/        # Authentication context
+│   │   ├── pages/          # Application pages
+│   │   ├── test/           # Test setup
+│   │   ├── App.jsx
+│   │   └── main.jsx
 │   ├── package.json
-│   └── server.js               # Backend entry point
+│   └── vite.config.js
+│
+├── .gitignore
 └── README.md
 ```
 
-## 🚀 Run the Project Locally
+## 🚀 Getting Started
+
+Follow these instructions to run BrainBoost locally.
 
 ### Prerequisites
 
-Install the following before starting:
+Make sure you have installed:
 
 - [Node.js](https://nodejs.org/) (LTS recommended)
-- npm (included with Node.js)
-- [MongoDB](https://www.mongodb.com/) local installation or a MongoDB Atlas database
-- Git (optional, for cloning the repository)
+- npm
+- [MongoDB Atlas](https://www.mongodb.com/atlas) account or a local MongoDB installation
+- Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/SagorOST/BrainBoost.git
+git clone https://github.com/Sagordev1/BrainBoost.git
 cd BrainBoost
 ```
 
-### 2. Configure the backend
-
-Open a terminal in the project root and run:
+### 2. Backend Setup
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside the `backend` directory by copying `.env.example`. On Windows PowerShell:
+Create your environment file:
+
+**Windows PowerShell:**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Open `backend/.env` and configure your own values:
+Open `backend/.env` and configure your own environment variables:
 
 ```env
 PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/brainboost
-JWT_SECRET=replace_with_a_long_random_secret
-ADMIN_JWT_SECRET=replace_with_another_long_random_secret
-ADMIN_PASSWORD_HASH=replace_with_a_valid_bcrypt_hash
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_strong_jwt_secret
+ADMIN_JWT_SECRET=your_admin_jwt_secret
+ADMIN_PASSWORD_HASH=your_admin_password_hash
 CLIENT_ORIGIN=http://localhost:5173
 NODE_ENV=development
 ```
 
-- If you use MongoDB Atlas, replace `MONGO_URI` with your Atlas connection string.
-- Use strong, unique secret values. Do not share or commit your `.env` file.
-- Configure the admin password hash according to the project's backend setup instructions.
+Replace the placeholder values with your actual configuration. Never commit your `.env` file or share database credentials.
 
 Start the backend:
 
@@ -166,62 +137,108 @@ Start the backend:
 npm run dev
 ```
 
-The API server should run on `http://localhost:5000` unless you set a different port.
+Backend API:
 
-### 3. Configure and start the frontend
+`http://localhost:5000`
 
-Open a **second terminal** and run:
+### 3. Frontend Setup
+
+Open a second terminal from the project root:
 
 ```bash
-cd BrainBoost/frontend
+cd frontend
 npm install
 npm run dev
 ```
 
-Vite will print the local development URL, usually:
+Frontend application:
 
-```text
-http://localhost:5173
+`http://localhost:5173`
+
+The frontend communicates with the backend API running on port 5000.
+
+## 🧪 Automated Testing
+
+BrainBoost includes automated tests for both backend APIs and frontend components.
+
+### Backend Tests
+
+From the `backend` directory:
+
+```bash
+npm test
 ```
 
-Open that URL in your browser.
+Testing tools:
+- Jest
+- Supertest
+- MongoDB Memory Server
 
-### 4. Create a production build
+Backend tests cover authentication, protected routes, quiz security, server-side grading, duplicate submissions, and quiz attempt access control.
+
+### Frontend Tests
 
 From the `frontend` directory:
 
 ```bash
+npm test
+```
+
+Testing tools:
+- Vitest
+- React Testing Library
+- Jest DOM
+- User Event
+
+Frontend tests cover authentication context, protected routes, quiz flow, and quiz runner components.
+
+### Current Test Results
+
+| Test Suite | Passed |
+|---|---:|
+| Backend | 7 |
+| Frontend | 17 |
+| **Total** | **24** |
+
+All 24 automated tests passed in the latest local verification.
+
+## 🏗️ Production Build
+
+To generate the frontend production build:
+
+```bash
+cd frontend
 npm run build
 ```
 
-To preview the production build locally:
+To preview the production build:
 
 ```bash
 npm run preview
 ```
 
-## 🔗 Project Links
+The production files are generated inside the `frontend/dist` directory.
 
-- **GitHub Repository:** https://github.com/SagorOST/BrainBoost
-- **Live Demo:** Add your deployed frontend URL here.
-- **Backend API:** Add your deployed backend URL here.
+## 🔒 Security
 
-> The repository includes Vercel configuration for the frontend. Replace the demo placeholders above with the actual deployment URLs once they are confirmed.
+Security is an important part of BrainBoost.
 
-## 🔒 Environment Variables & Security
+- Passwords are hashed using bcryptjs.
+- Authentication uses JWT-based cookies.
+- Protected endpoints require authentication.
+- Quiz answers are graded on the server.
+- Correct answers are not exposed through student-facing quiz and review responses.
+- Duplicate quiz submissions are restricted.
+- Environment variables are excluded from version control.
 
-- Keep real credentials in `backend/.env`.
-- Never commit database passwords, JWT secrets, or admin credentials.
-- Use `.env.example` only for placeholder values.
-- For production, configure HTTPS, secure cookie settings, CORS origins, and deployment environment variables appropriately.
+## 🔮 Future Improvements
 
-## 🛣️ Future Improvements
-
-- Add a public leaderboard and richer performance analytics.
-- Support True/False and short-answer questions.
-- Improve quiz discovery with search, filters, and pagination.
-- Add stronger role-based workflows for students, teachers, and administrators.
-- Add automated tests and improve production monitoring.
+- More quiz categories and question types.
+- Advanced performance analytics.
+- Leaderboards and ranking system.
+- Improved quiz discovery and filtering.
+- Additional automated and integration tests.
+- Enhanced deployment and monitoring.
 
 ## 👨‍💻 Contributors
 
@@ -230,12 +247,16 @@ npm run preview
 
 ## 🎓 Academic Project
 
-Developed as a Web Programming Lab project for the Department of Computer Science & Engineering, Metropolitan University, Sylhet.
+Developed as an academic project for the Department of Computer Science & Engineering, Metropolitan University, Sylhet, Bangladesh.
 
 ---
 
-<div align="center">
+<p align="center">
 
-**BrainBoost — Learn, Practice, Improve. 🚀**
+### 🧠 BrainBoost
 
-</div>
+**Learn Better. Think Smarter. Achieve More.**
+
+⭐ If you find this project interesting, consider giving it a star on GitHub!
+
+</p>

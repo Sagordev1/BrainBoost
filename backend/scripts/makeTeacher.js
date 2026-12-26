@@ -15,7 +15,7 @@ if (!email) {
 
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => User.findOneAndUpdate({ email }, { role }, { new: true }))
+  .then(() => User.findOneAndUpdate({ email }, { role }, { returnDocument: "after" }))
   .then((u) => console.log(u ? `${u.email} is now a ${u.role}.` : "No user with that email."))
   .catch((e) => { console.error(e); process.exitCode = 1; })
   .finally(() => mongoose.disconnect());
