@@ -50,7 +50,7 @@ router.post("/signup", async (req, res) => {
       className: cn,
     });
 
-    const token = signToken(user);
+    const token = signToken(user._id);
     res.cookie("token", token, COOKIE_OPTIONS);
     res.json({ success: true, message: "Account তৈরি হয়েছে!" });
   } catch (err) {
@@ -74,7 +74,7 @@ router.post("/login", async (req, res) => {
   }
 
   if (user && (await bcrypt.compare(password, user.password))) {
-    const token = signToken(user);
+    const token = signToken(user._id);
     res.cookie("token", token, COOKIE_OPTIONS);
     return res.json({ success: true, message: "Login successful!" });
   }
@@ -182,7 +182,7 @@ router.post("/google", async (req, res) => {
     if (isTeacherEmail(email)) user.role = "teacher";
     await user.save();
 
-    res.cookie("token", signToken(user), COOKIE_OPTIONS);
+    res.cookie("token", signToken(user._id), COOKIE_OPTIONS);
     res.json({ success: true, message: "Google দিয়ে login হয়েছে!" });
   } catch (err) {
     res.status(500).json({ success: false, message: "কিছু একটা ভুল হয়েছে, আবার চেষ্টা করো।" });
